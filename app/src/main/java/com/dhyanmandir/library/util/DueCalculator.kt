@@ -27,7 +27,7 @@ data class FeeStatus(
 object DueCalculator {
 
     /** The standardised one-month fee used when a student's own value is missing/invalid. */
-    const val DEFAULT_MONTHLY_FEE = 300.0
+    const val DEFAULT_MONTHLY_FEE = 650.0
 
     /**
      * Months of seat bought by the payment window [fromDate]..[toDate].

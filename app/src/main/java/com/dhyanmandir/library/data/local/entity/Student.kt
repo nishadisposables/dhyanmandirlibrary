@@ -18,6 +18,6 @@ data class Student(
 ) {
     companion object {
         /** Fallback monthly seat fee used for students that do not set their own. */
-        const val DEFAULT_MONTHLY_FEE = 300.0
+        const val DEFAULT_MONTHLY_FEE = 650.0
     }
 }

@@ -106,11 +106,15 @@ class DashboardViewModel(
     private val profileFlow = repository.observeProfile()
         .map { p: LibraryProfile? -> p ?: LibraryProfile() }
 
-    private val seatRowsFlow = repository.observeSeatRows()
-    private val seatOccupantsFlow = repository.observeStudentsWithPaidTo()
-    private val seatRevenueFlow = repository.observeSeatRevenue(periodFilter.value.month, periodFilter.value.year)
-    private val incomeFlow = repository.sumPayments(month = null, year = null)
-    private val expenseFlow = repository.sumExpenses(month = null, year = null)
+    private val seatRevenueFlow = periodFilter.flatMapLatest { pf ->
+        repository.observeSeatRevenue(month = pf.month, year = pf.year)
+    }
+    private val incomeFlow = periodFilter.flatMapLatest { pf ->
+        repository.sumPayments(month = pf.month, year = pf.year)
+    }
+    private val expenseFlow = periodFilter.flatMapLatest { pf ->
+        repository.sumExpenses(month = pf.month, year = pf.year)
+    }
     private val studentCountFlow = repository.observeStudentCount()
     private val dueCountFlow = repository.observeDueCount(DateUtils.todayIso())
     // Combine flows in groups of <= 5 to respect combine operator limit
