@@ -1,0 +1,8 @@
+CRITICAL ENVIRONMENT RULES:
+- You are running exclusively in a Windows PowerShell environment.
+- NEVER use Linux/Bash commands (e.g., `head`, `tail`, `grep`, `cat`, `touch`, `rm -rf`).
+- ALWAYS use native PowerShell equivalents:
+  * Instead of `head -n 20`, use `Select-Object -First 20`.
+  * Instead of `grep`, use `Select-String`.
+  * Instead of `cat`, use `Get-Content`.
+  * Instead of `touch`, use `New-Item`.

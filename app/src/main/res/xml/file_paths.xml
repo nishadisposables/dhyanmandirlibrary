@@ -1,0 +1,15 @@
+<paths>
+    <!--
+        PdfReportGenerator writes into <externalFilesDir>/reports (or <filesDir>/reports
+        when no external dir is available). The FileProvider roots below must match those
+        exact sub-paths, otherwise getUriForFile() throws
+        "Failed to find configured root that contains the provided file" and the
+        Export/Share PDF action fails.
+
+        LocalBackupManager writes into <externalFilesDir>/Documents (backup .db files).
+    -->
+    <files-path name="internal_reports" path="reports/" />
+    <external-files-path name="external_reports" path="reports/" />
+    <cache-path name="cache_reports" path="/" />
+    <external-files-path name="backups" path="Documents/" />
+</paths>
