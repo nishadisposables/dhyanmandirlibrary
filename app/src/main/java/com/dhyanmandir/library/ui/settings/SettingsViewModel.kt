@@ -15,15 +15,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 data class SettingsUiState(
-    val title: String = ,
- val email: String = ,
+    val title: String = "",
+    val email: String = "",
     val rows: List<EditableSeatRow> = emptyList(),
-    val message: String? = null
+    val message: String? = null,
     val lastBackupMillis: Long = 0L
 )
 
 class SettingsViewModel(
-    private val repository: LibraryRepository
+    private val repository: LibraryRepository,
     private val localBackupManager: LocalBackupManager
 ) : ViewModel() {
 
@@ -43,9 +43,9 @@ class SettingsViewModel(
             val uri = localBackupManager.exportBackup()
             if (uri != null) {
                 localBackupManager.setLastBackupTimestamp(System.currentTimeMillis())
-                _uiState.value = _uiState.value.copy(message =  Backup exported)
+                _uiState.value = _uiState.value.copy(message = "Backup exported")
             } else {
-                _uiState.value = _uiState.value.copy(message = Export failed)
+                _uiState.value = _uiState.value.copy(message = "Export failed")
             }
         }
     }
@@ -55,9 +55,9 @@ class SettingsViewModel(
             val ok = localBackupManager.importBackup(uri)
             if (ok) {
                 localBackupManager.setLastBackupTimestamp(System.currentTimeMillis())
-                _uiState.value = _uiState.value.copy(message = Backup imported)
+                _uiState.value = _uiState.value.copy(message = "Backup imported")
             } else {
-                _uiState.value = _uiState.value.copy(message = Import failed)
+                _uiState.value = _uiState.value.copy(message = "Import failed")
             }
         }
     }
@@ -68,22 +68,22 @@ class SettingsViewModel(
         viewModelScope.launch {
             val current = _uiState.value.rows
             val next = current.toMutableList().apply {
-                add(EditableSeatRow(seatCount = 0, startNumber = (current.size + 1).toString(), endNumber = (current.size + 10).toString()))
+                add(EditableSeatRow(seatCount = "0", startNumber = (current.size + 1).toString(), endNumber = (current.size + 10).toString()))
             }
             _uiState.value = _uiState.value.copy(rows = next)
             val rows = _uiState.value.rows.mapIndexed { index, r ->
                 com.dhyanmandir.library.data.local.entity.SeatRow(
-                    id = r.id
-                    rowIndex = index
-                    rowLabel = r.rowLabel.orEmpty()
-                    seatCount = r.seatCount.toIntOrNull() ?: 0
-                    startNumber = r.startNumber.toIntOrNull() ?: 0
+                    id = r.id,
+                    rowIndex = index,
+                    rowLabel = r.rowLabel.orEmpty(),
+                    seatCount = r.seatCount.toIntOrNull() ?: 0,
+                    startNumber = r.startNumber.toIntOrNull() ?: 0,
                     endNumber = r.endNumber.toIntOrNull() ?: 0
                 )
             }
             repository.replaceSeatRows(rows)
             triggerSync()
-            _uiState.value = _uiState.value.copy(message = Seat layout saved)
+            _uiState.value = _uiState.value.copy(message = "Seat layout saved")
         }
     }
 
@@ -107,17 +107,17 @@ class SettingsViewModel(
         viewModelScope.launch {
             val rows = _uiState.value.rows.mapIndexed { index, r ->
                 com.dhyanmandir.library.data.local.entity.SeatRow(
-                    id = r.id
-                    rowIndex = index
-                    rowLabel = r.rowLabel.orEmpty()
-                    seatCount = r.seatCount.toIntOrNull() ?: 0
-                    startNumber = r.startNumber.toIntOrNull() ?: 0
+                    id = r.id,
+                    rowIndex = index,
+                    rowLabel = r.rowLabel.orEmpty(),
+                    seatCount = r.seatCount.toIntOrNull() ?: 0,
+                    startNumber = r.startNumber.toIntOrNull() ?: 0,
                     endNumber = r.endNumber.toIntOrNull() ?: 0
                 )
             }
             repository.replaceSeatRows(rows)
             triggerSync()
-            _uiState.value = _uiState.value.copy(message = Seat layout saved)
+            _uiState.value = _uiState.value.copy(message = "Seat layout saved")
         }
     }
 
