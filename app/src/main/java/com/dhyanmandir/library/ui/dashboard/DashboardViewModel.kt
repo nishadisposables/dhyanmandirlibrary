@@ -109,6 +109,8 @@ class DashboardViewModel(
     private val seatRevenueFlow = periodFilter.flatMapLatest { pf ->
         repository.observeSeatRevenue(month = pf.month, year = pf.year)
     }
+    private val seatRowsFlow = repository.observeSeatRows()
+    private val seatOccupantsFlow = repository.observeStudentsWithPaidTo()
     // Income: sum of payments whose paymentTimestamp falls in the selected period
     private val incomeFlow = combine(periodFilter, repository.observePaymentsWithStudent()) { pf, payments ->
         payments.filter { p ->
