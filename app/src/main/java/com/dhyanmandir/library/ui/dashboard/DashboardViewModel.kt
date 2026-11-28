@@ -109,11 +109,24 @@ class DashboardViewModel(
     private val seatRevenueFlow = periodFilter.flatMapLatest { pf ->
         repository.observeSeatRevenue(month = pf.month, year = pf.year)
     }
-    private val incomeFlow = periodFilter.flatMapLatest { pf ->
-        repository.sumPayments(month = pf.month, year = pf.year)
+    // Income: sum of payments whose paymentTimestamp falls in the selected period
+    private val incomeFlow = combine(periodFilter, repository.observePaymentsWithStudent()) { pf, payments ->
+        payments.filter { p ->
+            val paymentDate = DateUtils.millisToIso(p.payment.paymentTimestamp)
+            when (pf.periodMode) {
+                PeriodMode.Month -> paymentDate.take(7) == pf.month
+                PeriodMode.Year -> paymentDate.take(4) == pf.year
+            }
+        }.sumOf { it.payment.amount }
     }
-    private val expenseFlow = periodFilter.flatMapLatest { pf ->
-        repository.sumExpenses(month = pf.month, year = pf.year)
+    // Expense: sum of expenses whose expense_date falls in the selected period
+    private val expenseFlow = combine(periodFilter, repository.observeExpenses()) { pf, expenses ->
+        expenses.filter { e ->
+            when (pf.periodMode) {
+                PeriodMode.Month -> e.expenseDate.take(7) == pf.month
+                PeriodMode.Year -> e.expenseDate.take(4) == pf.year
+            }
+        }.sumOf { it.amount }
     }
     private val studentCountFlow = repository.observeStudentCount()
     private val dueCountFlow = repository.observeDueCount(DateUtils.todayIso())
