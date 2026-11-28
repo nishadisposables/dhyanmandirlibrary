@@ -3,6 +3,7 @@
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dhyanmandir.library.LocalBackupManager
+import com.dhyanmandir.library.sync.SheetsSyncManager
 import com.dhyanmandir.library.data.repository.LibraryRepository
 import com.dhyanmandir.library.util.DateUtils
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,7 +25,8 @@ data class SettingsUiState(
 
 class SettingsViewModel(
     private val repository: LibraryRepository,
-    private val localBackupManager: LocalBackupManager
+    private val localBackupManager: LocalBackupManager,
+    private val sheetsSyncManager: SheetsSyncManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SettingsUiState())
@@ -126,7 +128,12 @@ class SettingsViewModel(
     }
 
     private fun triggerSync() {
-        // No-op: sync triggered from MainActivity / SheetsSyncManager
-        // Kept for backwards compatibility if called from saveSeatLayout
+        viewModelScope.launch {
+            try {
+                sheetsSyncManager.autoBackupIfConfigured()
+            } catch (e: Exception) {
+                // ignore for auto-sync
+            }
+        }
     }
 }
