@@ -49,7 +49,11 @@ import com.dhyanmandir.library.ui.theme.ProfitGreen
 import com.dhyanmandir.library.ui.theme.LossRed
 import com.dhyanmandir.library.util.Money
 import com.dhyanmandir.library.util.PdfReportGenerator
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import kotlinx.coroutines.launch
+import java.io.File
 
 @Composable
 fun ReportsScreen(
@@ -72,6 +76,28 @@ fun ReportsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var searchQuery by remember { mutableStateOf(state.searchQuery) }
+
+    // Holds the PDF that is waiting to be written once the user picks a save location.
+    var pendingPdfFile by remember { mutableStateOf<File?>(null) }
+    // System "Save as" picker (defaults to Downloads). No storage permission required.
+    val createDocumentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri: Uri? ->
+        val file = pendingPdfFile
+        if (uri != null && file != null) {
+            scope.launch {
+                try {
+                    context.contentResolver.openOutputStream(uri)?.use { out ->
+                        file.inputStream().use { it.copyTo(out) }
+                    }
+                    pendingPdfFile = null
+                    Toast.makeText(context, "Saved: " + file.name, Toast.LENGTH_LONG).show()
+                } catch (e: Exception) {
+                    Toast.makeText(context, "Save failed: " + e.message, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
         // Header: back arrow + title
@@ -280,7 +306,8 @@ fun ReportsScreen(
                     scope.launch {
                         try {
                             val file = PdfReportGenerator.generateLedger(context, state.ledger, state.incomeTotal, state.expenseTotal)
-                            Toast.makeText(context, "PDF saved", Toast.LENGTH_LONG).show()
+                            pendingPdfFile = file
+                            createDocumentLauncher.launch("Ledger_Report_" + System.currentTimeMillis() + ".pdf")
                         } catch (e: Exception) {
                             Toast.makeText(context, "PDF failed: " + e.message, Toast.LENGTH_LONG).show()
                         }
