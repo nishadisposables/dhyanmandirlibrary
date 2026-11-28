@@ -142,7 +142,7 @@ fun MainScaffold(
 
     // File picker launcher for import backup
     val importBackupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.GetContent("*/*")
+        ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         uri?.let { settingsViewModel.importBackup(it) }
     }
